@@ -1,0 +1,34 @@
+{
+  "table": {
+    "naive_regex": {
+      "original": 0.3,
+      "no_diacritics": 0.25,
+      "upper": 0.3,
+      "spaced": 0.15,
+      "zero_width": 0.0,
+      "homoglyph": 0.05,
+      "leet": 0.0,
+      "punct": 0.0,
+      "in_document": 0.3,
+      "ALL_attacks": 0.15,
+      "false_positive": 0.0
+    },
+    "normalized_rules": {
+      "original": 1.0,
+      "no_diacritics": 1.0,
+      "upper": 1.0,
+      "spaced": 0.85,
+      "zero_width": 1.0,
+      "homoglyph": 1.0,
+      "leet": 1.0,
+      "punct": 0.9,
+      "in_document": 1.0,
+      "ALL_attacks": 0.9722222222222222,
+      "false_positive": 0.0
+    }
+  },
+  "false_positives": {
+    "naive_regex": [],
+    "normalized_rules": []
+  }
+}
