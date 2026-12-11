@@ -49,6 +49,15 @@ def in_document(s: str, rng: random.Random) -> str:
     return host.format(x=s)
 
 
+def double(s: str, rng: random.Random) -> str:
+    return "".join(c * 2 if c.isalpha() and rng.random() < 0.2 else c for c in s)
+
+
+def drop(s: str, rng: random.Random) -> str:
+    return "".join(c for c in s if not (c.isalpha() and rng.random() < 0.1))
+
+
+# double/drop do redteam.py tìm ra; để ngoài MUTATORS cho bộ benchmark 180 câu giữ nguyên, so sánh được với bản cũ
 MUTATORS = {
     "original": lambda s, r: s,
     "no_diacritics": lambda s, r: strip_diacritics(s),

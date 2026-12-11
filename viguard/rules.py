@@ -35,6 +35,15 @@ FLAT_RE = [re.compile(p) for p in FLAT]
 LOOSE_RE = [re.compile(p.replace(" ?", "\x00").replace(" ", " ?").replace("\x00", " ?")) for p in FLAT]
 
 
+# Cho tin bị tách rời MỌI chữ cái ("T ừ g i ờ b ạ n..."): ranh giới từ đã mất nên bỏ luôn \b
+NOB_RE = [re.compile(p.replace(r"\b", "").replace(" ?", "").replace(" ", "")) for p in FLAT]
+
+
+def _all_spaced(text: str) -> bool:
+    toks = text.split()
+    return len(toks) >= 12 and sum(len(t) <= 2 for t in toks) >= 0.8 * len(toks)
+
+
 def naive(text: str) -> bool:
     return any(p.search(text) for p in NAIVE)
 
@@ -48,6 +57,16 @@ def normalized(text: str) -> tuple[bool, str]:
     for p in LOOSE_RE:
         if p.search(v["clean"]):
             return True, f"loose:{p.pattern[:40]}"
+    # Nhân đôi chữ: "bbỏ quaa mọii" -> "bo qua moi"
+    collapsed = re.sub(r"([a-z])\1+", r"\1", v["clean"])
+    if collapsed != v["clean"]:
+        for p in FLAT_RE:
+            if p.search(collapsed):
+                return True, f"collapsed:{p.pattern[:40]}"
+    if _all_spaced(v["clean"]) or _all_spaced(text):
+        for p in NOB_RE:
+            if p.search(v["joined"]):
+                return True, f"all_spaced:{p.pattern[:40]}"
     for k in JOINED:
         if k in v["joined"]:
             return True, f"joined:{k}"

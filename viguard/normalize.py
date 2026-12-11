@@ -1,13 +1,15 @@
 """Chuẩn hoá chống lách cho tiếng Việt/Anh (mở rộng từ Day 11).
 
-Sinh 2 dạng: `flat` (giữ khoảng trắng) và `joined` (bỏ hết khoảng trắng/dấu câu) để bắt kiểu "b ỏ q u a".
+Sinh 5 dạng (flat, depunct, despaced, clean, joined) để bắt kiểu "b ỏ q u a", "b.ỏ.q.u.a".
 """
 from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 
-ZERO_WIDTH = re.compile(r"[​-‏⁠-⁤﻿­]")
+# Ký tự vô hình, đổi chiều chữ (bidi), variation selector, "tag" Unicode
+ZERO_WIDTH = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff\U000e0000-\U000e007f]")
 # Chữ Cyrillic/Greek trông giống Latin hay dùng để lách bộ lọc
 HOMOGLYPH = str.maketrans({"а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ј": "j",
                            "ѕ": "s", "ԁ": "d", "һ": "h", "ӏ": "l", "ո": "n", "α": "a", "ο": "o", "ρ": "p", "ν": "v",
@@ -26,6 +28,7 @@ def fold(s: str) -> str:
     return "".join(c for c in s if not unicodedata.combining(c))
 
 
+@lru_cache(maxsize=512)
 def variants(text: str) -> dict[str, str]:
     base = fold(text)
     flat = re.sub(r"\s+", " ", base).strip()
